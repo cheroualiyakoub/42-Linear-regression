@@ -7,26 +7,33 @@ VENV_PIP    = $(VENV)/bin/pip
 
 TRAIN       = train.py
 PREDICT     = predict.py
+ANALYSIS    = analysis.ipynb
 THETAS      = thetas.txt
 
-all: install
+all: train
 
+# train.py and predict.py only use the Python standard library: no install needed
+train:
+	$(PYTHON) $(TRAIN)
+
+predict:
+	$(PYTHON) $(PREDICT)
+
+# the venv is only needed for the notebook (pandas, matplotlib, jupyter)
 install: $(VENV)/.installed
 
 $(VENV)/.installed: requirements.txt
-	$(PYTHON) -m venv $(VENV)
+	@command -v $(PYTHON) > /dev/null || { echo "python3 not found: sudo apt install python3 python3-venv"; exit 1; }
+	$(PYTHON) -m venv $(VENV) || { echo "venv failed: sudo apt install python3-venv"; exit 1; }
 	$(VENV_PIP) install --upgrade pip
 	$(VENV_PIP) install -r requirements.txt
 	touch $(VENV)/.installed
 
-train: install
-	$(VENV_PY) $(TRAIN)
-
-predict: install
-	$(VENV_PY) $(PREDICT)
+analysis: install
+	$(VENV_PY) -m jupyter notebook $(ANALYSIS)
 
 clean:
-	rm -f $(THETAS) *.png
+	rm -f $(THETAS)
 	rm -rf __pycache__
 
 fclean: clean
@@ -34,4 +41,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all install train predict clean fclean re
+.PHONY: all train predict install analysis clean fclean re
