@@ -12,7 +12,7 @@ PLOT_FILE = os.path.join(HERE, "regression.png")
 class FtLinearRegression:
     """Linear regression: price = theta0 + theta1 * km, trained with gradient descent."""
 
-    def __init__(self, x, y, learning_rate=0.1, iterations=25):
+    def __init__(self, x, y, learning_rate=0.1, iterations=100):
         self.x = list(x)
         self.y = list(y)
         if len(self.x) == 0 or len(self.x) != len(self.y):
