@@ -7,19 +7,24 @@ VENV_PIP    = $(VENV)/bin/pip
 
 TRAIN       = train.py
 PREDICT     = predict.py
+PRECISION   = precision.py
 ANALYSIS    = analysis.ipynb
 THETAS      = thetas.txt
+PLOT        = regression.png
 
 all: train
 
-# train.py and predict.py only use the Python standard library: no install needed
-train:
-	$(PYTHON) $(TRAIN)
+# train needs matplotlib to save the picture, so it runs in the venv
+train: install
+	$(VENV_PY) $(TRAIN)
 
+# predict and precision only use the Python standard library: no install needed
 predict:
 	$(PYTHON) $(PREDICT)
 
-# the venv is only needed for the notebook (pandas, matplotlib, jupyter)
+precision:
+	$(PYTHON) $(PRECISION)
+
 install: $(VENV)/.installed
 
 $(VENV)/.installed: requirements.txt
@@ -33,7 +38,7 @@ analysis: install
 	$(VENV_PY) -m jupyter notebook $(ANALYSIS)
 
 clean:
-	rm -f $(THETAS)
+	rm -f $(THETAS) $(PLOT)
 	rm -rf __pycache__
 
 fclean: clean
@@ -41,4 +46,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all train predict install analysis clean fclean re
+.PHONY: all train predict precision install analysis clean fclean re

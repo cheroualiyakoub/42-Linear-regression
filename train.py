@@ -6,12 +6,13 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(HERE, "data.csv")
 THETAS_FILE = os.path.join(HERE, "thetas.txt")
+PLOT_FILE = os.path.join(HERE, "regression.png")
 
 
 class FtLinearRegression:
     """Linear regression: price = theta0 + theta1 * km, trained with gradient descent."""
 
-    def __init__(self, x, y, learning_rate=0.1, iterations=1000):
+    def __init__(self, x, y, learning_rate=0.1, iterations=25):
         self.x = list(x)
         self.y = list(y)
         if len(self.x) == 0 or len(self.x) != len(self.y):
@@ -140,6 +141,32 @@ def save_thetas(path, theta0, theta1):
         f.write(f"{theta0}\n{theta1}\n")
 
 
+def save_plot(path, km, price, theta0, theta1, r2):
+    """Save a picture of the data and of the regression line."""
+    try:
+        import matplotlib
+        matplotlib.use("Agg")  # no window needed: works on a machine without a screen
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("matplotlib is not installed: plot skipped (run 'make install')")
+        return
+
+    km_min, km_max = min(km), max(km)
+    fig, ax = plt.subplots(figsize=(9, 6))
+    ax.scatter(km, price, s=60, alpha=0.7, edgecolors="k", label="data")
+    ax.plot([km_min, km_max],
+            [theta0 + theta1 * km_min, theta0 + theta1 * km_max],
+            color="crimson", lw=2.5,
+            label=f"price = {theta0:.1f} + ({theta1:.5f}) * km")
+    ax.set_xlabel("km")
+    ax.set_ylabel("price")
+    ax.set_title(f"Linear regression (R2 = {r2:.3f})")
+    ax.legend()
+    fig.savefig(path, dpi=120)
+    plt.close(fig)
+    print(f"Plot saved in {path}")
+
+
 def main():
     try:
         km, price = read_data(DATA_FILE)
@@ -157,6 +184,8 @@ def main():
     theta0, theta1 = model.thetas()
     save_thetas(THETAS_FILE, theta0, theta1)
     print(f"Model saved in {THETAS_FILE}")
+
+    save_plot(PLOT_FILE, km, price, theta0, theta1, model.r2())
     return 0
 
 
